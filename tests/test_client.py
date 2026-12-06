@@ -1277,6 +1277,66 @@ class TestOpenAI:
         "client",
         [
             OpenAI(
+                base_url="http://localhost:5000/custom/path?tenant=acme",
+                api_key=api_key,
+                admin_api_key=admin_api_key,
+                _strict_response_validation=True,
+            ),
+            OpenAI(
+                base_url="http://localhost:5000/custom/path?tenant=acme",
+                api_key=api_key,
+                admin_api_key=admin_api_key,
+                _strict_response_validation=True,
+                http_client=httpx2.Client(),
+            ),
+        ],
+        ids=["standard", "custom http client"],
+    )
+    def test_base_url_with_query_params(self, client: OpenAI) -> None:
+        request = client._build_request(
+            FinalRequestOptions(
+                method="post",
+                url="/foo",
+                json_data={"foo": "bar"},
+            ),
+        )
+        assert request.url == "http://localhost:5000/custom/path/foo?tenant=acme"
+        client.close()
+
+    @pytest.mark.parametrize(
+        "client",
+        [
+            OpenAI(
+                base_url="http://localhost:5000/custom/path?tenant=acme",
+                api_key=api_key,
+                admin_api_key=admin_api_key,
+                _strict_response_validation=True,
+            ),
+            OpenAI(
+                base_url="http://localhost:5000/custom/path?tenant=acme",
+                api_key=api_key,
+                admin_api_key=admin_api_key,
+                _strict_response_validation=True,
+                http_client=httpx2.Client(),
+            ),
+        ],
+        ids=["standard", "custom http client"],
+    )
+    def test_base_url_with_query_params_and_relative_query(self, client: OpenAI) -> None:
+        request = client._build_request(
+            FinalRequestOptions(
+                method="post",
+                url="/foo?bar=baz",
+                json_data={"foo": "bar"},
+            ),
+        )
+        assert request.url == "http://localhost:5000/custom/path/foo?tenant=acme&bar=baz"
+        client.close()
+
+    @pytest.mark.parametrize(
+        "client",
+        [
+            OpenAI(
                 base_url="http://localhost:5000/custom/path/",
                 api_key=api_key,
                 admin_api_key=admin_api_key,
@@ -2668,6 +2728,66 @@ class TestAsyncOpenAI:
             ),
         )
         assert request.url == "http://localhost:5000/custom/path/foo"
+        await client.close()
+
+    @pytest.mark.parametrize(
+        "client",
+        [
+            AsyncOpenAI(
+                base_url="http://localhost:5000/custom/path?tenant=acme",
+                api_key=api_key,
+                admin_api_key=admin_api_key,
+                _strict_response_validation=True,
+            ),
+            AsyncOpenAI(
+                base_url="http://localhost:5000/custom/path?tenant=acme",
+                api_key=api_key,
+                admin_api_key=admin_api_key,
+                _strict_response_validation=True,
+                http_client=httpx2.AsyncClient(),
+            ),
+        ],
+        ids=["standard", "custom http client"],
+    )
+    async def test_base_url_with_query_params(self, client: AsyncOpenAI) -> None:
+        request = client._build_request(
+            FinalRequestOptions(
+                method="post",
+                url="/foo",
+                json_data={"foo": "bar"},
+            ),
+        )
+        assert request.url == "http://localhost:5000/custom/path/foo?tenant=acme"
+        await client.close()
+
+    @pytest.mark.parametrize(
+        "client",
+        [
+            AsyncOpenAI(
+                base_url="http://localhost:5000/custom/path?tenant=acme",
+                api_key=api_key,
+                admin_api_key=admin_api_key,
+                _strict_response_validation=True,
+            ),
+            AsyncOpenAI(
+                base_url="http://localhost:5000/custom/path?tenant=acme",
+                api_key=api_key,
+                admin_api_key=admin_api_key,
+                _strict_response_validation=True,
+                http_client=httpx2.AsyncClient(),
+            ),
+        ],
+        ids=["standard", "custom http client"],
+    )
+    async def test_base_url_with_query_params_and_relative_query(self, client: AsyncOpenAI) -> None:
+        request = client._build_request(
+            FinalRequestOptions(
+                method="post",
+                url="/foo?bar=baz",
+                json_data={"foo": "bar"},
+            ),
+        )
+        assert request.url == "http://localhost:5000/custom/path/foo?tenant=acme&bar=baz"
         await client.close()
 
     @pytest.mark.parametrize(
