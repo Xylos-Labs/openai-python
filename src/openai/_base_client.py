@@ -569,7 +569,18 @@ class BaseClient(Generic[_HttpxClientT, _DefaultStreamT]):
         # Copied from httpx's `_merge_url` method.
         merge_url = URL(url)
         if merge_url.is_relative_url:
-            merge_raw_path = self.base_url.raw_path + merge_url.raw_path.lstrip(b"/")
+            # `raw_path` includes any query string, so split the base query off
+            # before joining the paths or it would be corrupted by the merge
+            # (e.g. `/v1/?tenant=acmemodels`); reattach it afterwards.
+            base_path, _, base_query = self.base_url.raw_path.partition(b"?")
+            merge_path, _, merge_query = merge_url.raw_path.partition(b"?")
+            merge_raw_path = base_path + merge_path.lstrip(b"/")
+            if base_query and merge_query:
+                merge_raw_path += b"?" + base_query + b"&" + merge_query
+            elif base_query:
+                merge_raw_path += b"?" + base_query
+            elif merge_query:
+                merge_raw_path += b"?" + merge_query
             return self.base_url.copy_with(raw_path=merge_raw_path)
 
         return merge_url
